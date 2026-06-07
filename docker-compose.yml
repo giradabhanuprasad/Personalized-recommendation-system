@@ -1,0 +1,27 @@
+version: "3.9"
+services:
+  postgres:
+    image: postgres:15
+    container_name: nexreco_db
+    environment:
+      POSTGRES_USER: nexreco
+      POSTGRES_PASSWORD: nexreco123
+      POSTGRES_DB: nexreco_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - nexreco_pgdata:/var/lib/postgresql/data
+    restart: always
+  backend:
+    build: ./backend
+    container_name: nexreco_backend
+    environment:
+      DATABASE_URL: postgresql://nexreco:nexreco123@postgres:5432/nexreco_db
+      SECRET_KEY: nexreco_super_secret_key_2024
+    ports:
+      - "8000:8000"
+    depends_on:
+      - postgres
+    restart: always
+volumes:
+  nexreco_pgdata:
